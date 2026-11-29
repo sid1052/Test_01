@@ -1,11 +1,16 @@
-task = """Prove or disprove:
+task = """Find all continuous functions f: R → R satisfying
 
-There exist positive integers x, y, z, w such that
+f(0) = 1
+f(x + y) + f(x - y) = 2f(x)f(y)
 
-x² + y² + z² = 7w².
+for every pair of real numbers x and y.
 
-Your answer must cover all positive integers, not just
-a bounded range. Numerical searches alone are insufficient.
+Requirements:
+- Give the complete family of solutions.
+- Verify that the proposed functions satisfy the equation.
+- Prove that no other continuous solutions exist.
+- Do not assume differentiability unless you derive it.
+- Numerical sampling is not a proof.
 
-Give a concise, rigorous mathematical justification.
+Give a concise, rigorous solution.
 """
