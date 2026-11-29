@@ -1,4 +1,4 @@
-Choose projects to maximize total value.
+task = """Choose projects to maximize total value.
 
 Project | Cost | Value
 A       | 4    | 9
@@ -24,3 +24,4 @@ Return:
 2. Total cost.
 3. Total value, including bonuses.
 4. A brief explanation of why the selection is optimal.
+"""
