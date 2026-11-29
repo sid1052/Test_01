@@ -1,27 +1,11 @@
-task = """Choose projects to maximize total value.
+task = """Prove or disprove:
 
-Project | Cost | Value
-A       | 4    | 9
-B       | 3    | 7
-C       | 5    | 13
-D       | 2    | 4
-E       | 6    | 16
-F       | 4    | 10
-G       | 3    | 8
+There exist positive integers x, y, z, w such that
 
-Rules:
-- Total cost must not exceed 15.
-- Select at most 4 projects.
-- C requires B.
-- E requires D.
-- A and F cannot both be selected.
-- Selecting both B and G adds 5 bonus value.
-- Selecting both D and F adds 4 bonus value.
-- Each bonus applies once.
+x² + y² + z² = 7w².
 
-Return:
-1. Selected projects.
-2. Total cost.
-3. Total value, including bonuses.
-4. A brief explanation of why the selection is optimal.
+Your answer must cover all positive integers, not just
+a bounded range. Numerical searches alone are insufficient.
+
+Give a concise, rigorous mathematical justification.
 """
