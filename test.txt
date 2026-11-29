@@ -1,16 +1,49 @@
-task = """Find all continuous functions f: R → R satisfying
+import re
+from datasets import load_dataset
+from openai import OpenAI
 
-f(0) = 1
-f(x + y) + f(x - y) = 2f(x)f(y)
+MODEL = "qwen3.5:4b"  # must match a name shown by `ollama list`
+N = 5                 # start small
 
-for every pair of real numbers x and y.
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+ds = load_dataset("openai/gsm8k", "main", split="test")
 
-Requirements:
-- Give the complete family of solutions.
-- Verify that the proposed functions satisfy the equation.
-- Prove that no other continuous solutions exist.
-- Do not assume differentiability unless you derive it.
-- Numerical sampling is not a proof.
 
-Give a concise, rigorous solution.
-"""
+def gold_answer(answer_field):
+    # GSM8K reference answers end with "#### <number>"
+    return float(answer_field.split("####")[-1].strip().replace(",", ""))
+
+
+def model_answer(text):
+    # Drop any reasoning block some Qwen models emit
+    text = re.sub(r"<think>.*?</think>", "", text, flags=re.S)
+    # Prefer an explicit "Answer: <number>" line
+    m = re.findall(r"Answer:\s*\$?(-?[\d,]*\.?\d+)", text)
+    if m:
+        return float(m[-1].replace(",", ""))
+    # Fall back to the last number in the reply
+    nums = re.findall(r"-?[\d,]*\.?\d+", text)
+    return float(nums[-1].replace(",", "")) if nums else None
+
+
+correct = 0
+for i in range(N):
+    ex = ds[i]
+    prompt = (
+        ex["question"]
+        + "\nThink step by step, then end with a final line 'Answer: <number>'."
+    )
+    resp = client.chat.completions.create(
+        model=MODEL,
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0,
+        max_tokens=2048,  # high enough to avoid the truncation issue
+    )
+    text = resp.choices[0].message.content or ""
+    pred = model_answer(text)
+    gold = gold_answer(ex["answer"])
+    ok = pred is not None and abs(pred - gold) < 1e-6
+    correct += ok
+    print(f"[{i}] gold={gold} pred={pred} {'OK' if ok else 'WRONG'}")
+
+print(f"\nAccuracy: {correct}/{N} = {correct / N:.0%}")
